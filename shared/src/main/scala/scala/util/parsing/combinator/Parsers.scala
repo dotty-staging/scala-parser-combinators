@@ -251,10 +251,10 @@ trait Parsers {
     def apply(in: Input): ParseResult[T]
 
     def flatMap[U](f: T => Parser[U]): Parser[U]
-      = Parser{ in => this(in) flatMapWithNext(f)}
+      = Parser{ in => this(in).flatMapWithNext(f)}
 
     def map[U](f: T => U): Parser[U] //= flatMap{x => success(f(x))}
-      = Parser{ in => this(in) map(f)}
+      = Parser{ in => this(in).map(f)}
 
     def filter(p: T => Boolean): Parser[T]
       = withFilter(p)
@@ -265,7 +265,7 @@ trait Parsers {
     // no filter yet, dealing with zero is tricky!
 
     def append[U >: T](p0: => Parser[U]): Parser[U] = { lazy val p = p0 // lazy argument
-      Parser{ in => this(in) append p(in)}
+      Parser{ in => this(in).append(p(in))}
     }
 
     // the operator formerly known as +++, ++, &, but now, behold the venerable ~
@@ -427,7 +427,7 @@ trait Parsers {
      */
     def ^^^ [U](v: => U): Parser[U] =  new Parser[U] {
       lazy val v0 = v // lazy argument
-      def apply(in: Input) = Parser.this(in) map (x => v0)
+      def apply(in: Input) = Parser.this(in).map(x => v0)
     }.named(toString+"^^^")
 
     /** A parser combinator for partial function application.
@@ -958,7 +958,7 @@ trait Parsers {
    */
   def positioned[T <: Positional](p: => Parser[T]): Parser[T] = Parser { in =>
     p(in) match {
-      case s @ Success(t, in1) => Success(if (t.pos == NoPosition) t setPos in.pos else t, in1, s.lastFailure)
+      case s @ Success(t, in1) => Success(if (t.pos == NoPosition) t.setPos(in.pos) else t, in1, s.lastFailure)
       case ns: NoSuccess => ns
     }
   }
